@@ -6,6 +6,7 @@ import traceback
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from routes import upload, query
 
 app = FastAPI(title="RAG Demo API")
@@ -26,6 +27,9 @@ async def global_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content={"detail": str(exc)},
     )
+
+os.makedirs(upload.IMAGE_DIR, exist_ok=True)
+app.mount("/images", StaticFiles(directory=upload.IMAGE_DIR), name="images")
 
 app.include_router(upload.router, prefix="/api")
 app.include_router(query.router, prefix="/api")

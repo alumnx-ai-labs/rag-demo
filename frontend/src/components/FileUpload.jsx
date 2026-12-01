@@ -19,7 +19,7 @@ export default function FileUpload({ onUpload }) {
       let data
       try { data = JSON.parse(text) } catch { data = { detail: text } }
       if (!res.ok) throw new Error(data.detail || 'Upload failed')
-      setStatus({ type: 'ok', msg: `Indexed ${data.chunks} chunks from "${file.name}"` })
+      setStatus({ type: 'ok', msg: `Indexed ${data.chunks} piece(s) from "${file.name}"` })
       onUpload(file.name)
     } catch (e) {
       setStatus({ type: 'err', msg: e.message })
@@ -47,11 +47,11 @@ export default function FileUpload({ onUpload }) {
       >
         <span className="icon">📄</span>
         <p>{loading ? 'Uploading…' : 'Drop file here or click to browse'}</p>
-        <p className="hint">PDF or TXT</p>
+        <p className="hint">PDF, TXT or an image (PNG, JPG)</p>
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,.txt"
+          accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
           hidden
           onChange={(e) => upload(e.target.files[0])}
         />

@@ -1,19 +1,30 @@
+import os
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from services.document_processor import process_document
-from services.pinecone_client import upsert_chunks
+from services.pinecone_client import upsert_chunks, upsert_image
 
 router = APIRouter()
 
-ALLOWED_TYPES = {"application/pdf", "text/plain"}
+TEXT_TYPES = {"application/pdf", "text/plain"}
+IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp"}
+IMAGE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "images")
 
 @router.post("/upload")
 async def upload_document(file: UploadFile = File(...)):
-    if file.content_type not in ALLOWED_TYPES:
-        raise HTTPException(status_code=400, detail="Only PDF and TXT files are supported.")
-
     content = await file.read()
-    chunks = process_document(content, file.filename, file.content_type)
 
+    if file.content_type in IMAGE_TYPES:
+        os.makedirs(IMAGE_DIR, exist_ok=True)
+        name = os.path.basename(file.filename)
+        with open(os.path.join(IMAGE_DIR, name), "wb") as f:
+            f.write(content)
+        upsert_image(content, file.content_type, name)
+        return {"message": f"Uploaded image '{name}'", "chunks": 1}
+
+    if file.content_type not in TEXT_TYPES:
+        raise HTTPException(status_code=400, detail="Only PDF, TXT, PNG, JPG or WEBP files are supported.")
+
+    chunks = process_document(content, file.filename, file.content_type)
     if not chunks:
         raise HTTPException(status_code=400, detail="Could not extract text from the document.")
 

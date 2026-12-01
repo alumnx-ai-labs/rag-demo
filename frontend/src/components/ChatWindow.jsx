@@ -30,7 +30,7 @@ export default function ChatWindow() {
       let data
       try { data = JSON.parse(text) } catch { data = { answer: text } }
       if (!res.ok) throw new Error(data.detail || 'Query failed')
-      setMessages((prev) => [...prev, { role: 'assistant', text: data.answer }])
+      setMessages((prev) => [...prev, { role: 'assistant', text: data.answer, images: (data.sources || []).filter((s) => s.type === 'image') }])
     } catch {
       setMessages((prev) => [...prev, { role: 'assistant', text: 'Error: could not reach the server.' }])
     } finally {
@@ -43,7 +43,13 @@ export default function ChatWindow() {
       <div className="messages">
         {messages.map((m, i) => (
           <div key={i} className={`msg ${m.role}`}>
-            <div className="bubble">{m.text}</div>
+            <div className="bubble">
+              {m.text}
+              {m.images?.map((im, k) => (
+                <img key={k} src={`${import.meta.env.VITE_API_URL || ''}${im.image_url}`} alt={im.source}
+                     style={{ display: 'block', maxWidth: 260, marginTop: 8, borderRadius: 8 }} />
+              ))}
+            </div>
           </div>
         ))}
         {loading && (
