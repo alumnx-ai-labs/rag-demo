@@ -24,7 +24,8 @@ async def query_documents(req: QueryRequest):
             "sources": [],
         }
 
-    context = "\n\n---\n\n".join(r["text"] for r in results)
+    text_results = [r for r in results if r["type"] == "text"]
+    context = "\n\n---\n\n".join(r["text"] for r in text_results)
 
     response = _get_client().models.generate_content(
         model=CHAT_MODEL,

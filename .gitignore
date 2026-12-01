@@ -42,3 +42,6 @@ desktop.ini
 # ── Logs ──────────────────────────────────────────────────────────────────────
 *.log
 logs/
+
+# Uploaded images (served by the backend)
+backend/images/
