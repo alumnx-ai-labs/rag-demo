@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from google.genai import types
 from services.embeddings import get_embedding
-from services.pinecone_client import search_chunks
+from services.vector_store import search_chunks
 
 router = APIRouter()
 

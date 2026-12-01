@@ -1,7 +1,7 @@
 import os
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from services.document_processor import process_document
-from services.pinecone_client import upsert_chunks, upsert_image
+from services.vector_store import upsert_chunks, upsert_image
 
 router = APIRouter()
 
