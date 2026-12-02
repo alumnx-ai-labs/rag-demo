@@ -20,7 +20,7 @@ export default function FileUpload({ onUpload }) {
       try { data = JSON.parse(text) } catch { data = { detail: text } }
       if (!res.ok) throw new Error(data.detail || 'Upload failed')
       setStatus({ type: 'ok', msg: `Indexed ${data.chunks} piece(s) from "${file.name}"` })
-      onUpload(file.name)
+      onUpload()
     } catch (e) {
       setStatus({ type: 'err', msg: e.message })
     } finally {

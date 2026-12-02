@@ -1,7 +1,7 @@
 import os
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from services.document_processor import process_document
-from services.vector_store import upsert_chunks, upsert_image
+from services.vector_store import upsert_chunks, upsert_image, list_documents
 
 router = APIRouter()
 
@@ -30,3 +30,9 @@ async def upload_document(file: UploadFile = File(...)):
 
     upsert_chunks(chunks, file.filename)
     return {"message": f"Uploaded '{file.filename}'", "chunks": len(chunks)}
+
+
+@router.get("/documents")
+async def get_documents():
+    """Everything already indexed, so the sidebar can show it after a refresh."""
+    return {"documents": list_documents()}

@@ -77,3 +77,19 @@ def search_chunks(embedding: list[float], top_k: int = 10) -> list[dict]:
         }
         for d in _collection().aggregate(pipeline)
     ]
+
+
+def list_documents() -> list[dict]:
+    """Every indexed file once (not once per chunk): name, type and, for images, the URL."""
+    pipeline = [
+        {"$group": {
+            "_id": {"source": "$source", "type": "$type"},
+            "image_url": {"$first": "$image_url"},
+        }},
+        {"$sort": {"_id.source": 1}},
+    ]
+    return [
+        {"name": d["_id"]["source"], "type": d["_id"].get("type") or "text", "image_url": d.get("image_url")}
+        for d in _collection().aggregate(pipeline)
+        if d["_id"].get("source")
+    ]

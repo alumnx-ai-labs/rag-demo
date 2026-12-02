@@ -52,6 +52,21 @@
 
 .file-list ul { list-style: none; }
 
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.image-grid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #f3f4f6;
+}
+
 .file-list li {
   font-size: 13px;
   padding: 6px 8px;
@@ -62,4 +77,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: #374151;
+}
+
+.image-tile-missing {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  font-size: 10px;
+  text-align: center;
+  color: #6b7280;
+  background: #f3f4f6;
+  border-radius: 6px;
+  overflow: hidden;
+  word-break: break-all;
 }

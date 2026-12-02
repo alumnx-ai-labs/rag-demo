@@ -40,3 +40,17 @@ def search_chunks(embedding: list[float], top_k: int = 10) -> list[dict]:
         }
         for m in results.matches
     ]
+
+
+def list_documents() -> list[dict]:
+    """Every indexed file once. Ids are '<filename>__<n>' (text) or 'image__<filename>'."""
+    docs: dict[tuple, dict] = {}
+    for ids in _index().list():
+        for vid in ids:
+            if vid.startswith("image__"):
+                name = vid[len("image__"):]
+                docs[(name, "image")] = {"name": name, "type": "image", "image_url": f"/images/{name}"}
+            else:
+                name = vid.rsplit("__", 1)[0]
+                docs[(name, "text")] = {"name": name, "type": "text", "image_url": None}
+    return sorted(docs.values(), key=lambda d: d["name"].lower())
