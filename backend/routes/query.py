@@ -6,7 +6,10 @@ from services.vector_store import search_chunks
 
 router = APIRouter()
 
-CHAT_MODEL = "gemini-flash-lite-latest"
+CHAT_MODEL = "gemini-3.5-flash-lite"
+
+IMAGE_MIN_SCORE = 0.68      # images scoring below this are never shown
+IMAGE_SCORE_MARGIN = 0.04   # ...nor are images this far below the best image match
 
 class QueryRequest(BaseModel):
     question: str
@@ -23,6 +26,16 @@ async def query_documents(req: QueryRequest):
             "answer": "No relevant documents found. Please upload some documents first.",
             "sources": [],
         }
+
+    # Search always returns the top-k nearest vectors, relevant or not. Keep only images
+    # that clearly match: above a floor AND close to the best-matching image.
+    image_scores = [r["score"] for r in results if r["type"] == "image"]
+    best_image = max(image_scores, default=0)
+    results = [
+        r for r in results
+        if r["type"] != "image"
+        or (r["score"] >= IMAGE_MIN_SCORE and r["score"] >= best_image - IMAGE_SCORE_MARGIN)
+    ]
 
     text_results = [r for r in results if r["type"] == "text"]
     context = "\n\n---\n\n".join(r["text"] for r in text_results)
